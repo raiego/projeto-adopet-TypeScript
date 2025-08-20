@@ -1,0 +1,23 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const AdotanteController_1 = __importDefault(require("../Controller/AdotanteController"));
+const AdotanteRepository_1 = __importDefault(require("../repositories/AdotanteRepository"));
+const dataSource_1 = require("../config/dataSource");
+const adotanteRequestBody_1 = require("../middleware/validadores/adotanteRequestBody");
+const enderecoRequestBody_1 = require("../middleware/validadores/enderecoRequestBody");
+const verificaId_1 = require("../middleware/verificaId");
+const router = express_1.default.Router();
+const adotanteRepository = new AdotanteRepository_1.default(dataSource_1.AppDataSource.getRepository("AdotanteEntity"));
+const adotanteController = new AdotanteController_1.default(adotanteRepository);
+const validateBodyAdotante = (req, res, next) => (0, adotanteRequestBody_1.middlewareValidadorBodyAdotante)(req, res, next);
+const validateBodyEndereco = (req, res, next) => (0, enderecoRequestBody_1.middlewareValidadorBodyEndereco)(req, res, next);
+router.post("/", validateBodyAdotante, (req, res) => adotanteController.criaAdotante(req, res));
+router.get("/", (req, res) => adotanteController.listaAdotantes(req, res));
+router.put("/:id", verificaId_1.verificaIdMiddleware, (req, res) => adotanteController.atualizaAdotante(req, res));
+router.delete("/:id", verificaId_1.verificaIdMiddleware, (req, res) => adotanteController.deletaAdotante(req, res));
+router.patch("/:id", verificaId_1.verificaIdMiddleware, validateBodyEndereco, (req, res) => adotanteController.atualizaEnderecoAdotante(req, res));
+exports.default = router;

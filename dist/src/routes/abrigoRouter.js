@@ -1,0 +1,23 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const dataSource_1 = require("../config/dataSource");
+const AbrigoController_1 = __importDefault(require("../Controller/AbrigoController"));
+const enderecoRequestBody_1 = require("../middleware/validadores/enderecoRequestBody");
+const verificaId_1 = require("../middleware/verificaId");
+const AbrigoRepository_1 = __importDefault(require("../repositories/AbrigoRepository"));
+const abrigoRequestBody_1 = require("../middleware/validadores/abrigoRequestBody");
+const router = express_1.default.Router();
+const abrigoRepository = new AbrigoRepository_1.default(dataSource_1.AppDataSource.getRepository("AbrigoEntity"));
+const abrigoController = new AbrigoController_1.default(abrigoRepository);
+const validateAbrigoBody = (req, res, next) => (0, abrigoRequestBody_1.middlewareValidadorBodyAbrigo)(req, res, next);
+const validateEnderecoBody = (req, res, next) => (0, enderecoRequestBody_1.middlewareValidadorBodyEndereco)(req, res, next);
+router.post("/", validateAbrigoBody, (req, res) => abrigoController.criaAbrigo(req, res));
+router.get("/", (req, res) => abrigoController.listaAbrigos(req, res));
+router.put("/:id", verificaId_1.verificaIdMiddleware, (req, res) => abrigoController.atualizaAbrigo(req, res));
+router.delete("/:id", verificaId_1.verificaIdMiddleware, (req, res) => abrigoController.deletaAbrigo(req, res));
+router.patch("/:id", verificaId_1.verificaIdMiddleware, validateEnderecoBody, (req, res) => abrigoController.atualizaEnderecoAbrigo(req, res));
+exports.default = router;

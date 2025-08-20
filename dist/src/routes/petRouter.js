@@ -1,0 +1,22 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const PetController_1 = __importDefault(require("../Controller/PetController"));
+const PetRepository_1 = __importDefault(require("../repositories/PetRepository"));
+const dataSource_1 = require("../config/dataSource");
+const petRequestBody_1 = require("../middleware/validadores/petRequestBody");
+const verificaId_1 = require("../middleware/verificaId");
+const router = express_1.default.Router();
+const petRepository = new PetRepository_1.default(dataSource_1.AppDataSource.getRepository("PetEntity"), dataSource_1.AppDataSource.getRepository("AdotanteEntity"));
+const petController = new PetController_1.default(petRepository);
+const validateBodyPet = (req, res, next) => (0, petRequestBody_1.middlewareValidadorBodyPet)(req, res, next);
+router.post("/", validateBodyPet, (req, res) => petController.criaPet(req, res));
+router.get("/", (req, res) => petController.listaPets(req, res));
+router.put("/:id", verificaId_1.verificaIdMiddleware, (req, res) => petController.atualizaPet(req, res));
+router.delete("/:id", verificaId_1.verificaIdMiddleware, (req, res) => petController.deletaPet(req, res));
+router.put("/:pet_id/:adotante_id", verificaId_1.verificaIdMiddleware, (req, res) => petController.adotaPet(req, res));
+router.get("/filtro", (req, res) => petController.buscaPetPorCampoGenerico(req, res));
+exports.default = router;
